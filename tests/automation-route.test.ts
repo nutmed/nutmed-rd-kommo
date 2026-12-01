@@ -37,3 +37,40 @@ describe("rotas da NUTMED", () => {
     expect(routeForEvent("[FORM] - Totem de Autoatendimento")).toBeUndefined();
   });
 });
+
+describe("LPs por modalidade (Presencial / EAD)", () => {
+  it.each([
+    ["pos-nutricao-de-precisao-presencial", "Pós Nutrição de Precisão Funcional e Fitoterapia", "Presencial"],
+    ["pos-nutricao-de-precisao-ead", "Pós Nutrição de Precisão Funcional e Fitoterapia", "EAD"],
+    ["pos-nutricao-clinica-presencial", "Pós Nutrição Clínica Ambulatorial e Hospitalar", "Presencial"],
+    ["pos-nutricao-clinica-ead", "Pós Nutrição Clínica Ambulatorial e Hospitalar", "EAD"],
+    ["pos-nutricao-esportiva-presencial", "Pós Nutrição Esportiva", "Presencial"],
+    ["pos-nutricao-esportiva-ead", "Pós Nutrição Esportiva", "EAD"],
+    ["pos-nutricao-materno-infantil-presencial", "Pós Nutrição Materno Infantil", "Presencial"],
+    ["pos-nutricao-materno-infantil-ead", "Pós Nutrição Materno Infantil", "EAD"],
+    ["pos-nutricao-oncologia-presencial", "Pós Nutrição em Oncologia", "Presencial"],
+    ["pos-nutricao-oncologia-ead", "Pós Nutrição em Oncologia", "EAD"],
+    ["Pós Nutrição Esportiva - Presencial", "Pós Nutrição Esportiva", "Presencial"],
+    ["Pós em Nutrição Clínica Ambulatorial e Hospitalar (EAD)", "Pós Nutrição Clínica Ambulatorial e Hospitalar", "EAD"],
+    ["LP Pós Nutrição em Oncologia EAD", "Pós Nutrição em Oncologia", "EAD"],
+  ])("%s vira %s / %s", (event, product, modality) => {
+    expect(routeForEvent(event)).toMatchObject({
+      product,
+      modality,
+      source: "Landing Page",
+      pipelineName: "Funil NutMed",
+      stageName: "NOVOS LEADS RD",
+      tags: [product, modality],
+    });
+  });
+
+  it("conversão antiga, sem modalidade, continua só com a tag do curso", () => {
+    const route = routeForEvent("Pós Nutrição Esportiva");
+    expect(route?.modality).toBeUndefined();
+    expect(route?.tags).toEqual(["Pós Nutrição Esportiva"]);
+  });
+
+  it("não confunde 'ead' dentro de outra palavra", () => {
+    expect(routeForEvent("pos-nutricao-esportiva-leads")?.modality).toBeUndefined();
+  });
+});
