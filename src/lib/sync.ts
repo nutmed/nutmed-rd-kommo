@@ -49,6 +49,7 @@ export async function syncConversion(conversion: ParsedRdConversion) {
   const companyMapped = emptyFieldMapping();
   const mapped = buildLeadCustomFields(leadFields, {
     product: route.product,
+    modality: route.modality,
     source: route.source,
     rdOrigin: origin,
     event: conversion.eventIdentifier,
