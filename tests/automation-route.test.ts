@@ -74,3 +74,22 @@ describe("LPs por modalidade (Presencial / EAD)", () => {
     expect(routeForEvent("pos-nutricao-esportiva-leads")?.modality).toBeUndefined();
   });
 });
+
+describe("MBAs (só EAD) e pós só presencial", () => {
+  it.each([
+    ["mba-gestao-da-qualidade", "MBA Gestão da Qualidade e Segurança de Alimentos", "EAD"],
+    ["MBA Gestão da Qualidade e Segurança de Alimentos - EAD", "MBA Gestão da Qualidade e Segurança de Alimentos", "EAD"],
+    ["mba-gestao-de-uan", "MBA Gestão de Negócios de Alimentação e Nutrição", "EAD"],
+    ["MBA Gestão de Negócios de Alimentação e Nutrição - EAD", "MBA Gestão de Negócios de Alimentação e Nutrição", "EAD"],
+    ["pos-nutricao-saude-da-mulher", "Pós Nutrição em Saúde da Mulher", "Presencial"],
+    ["Pós Nutrição em Saúde da Mulher - Presencial", "Pós Nutrição em Saúde da Mulher", "Presencial"],
+    ["pos-terapia-alimentar", "Pós Terapia Alimentar", "Presencial"],
+    ["Pós Terapia Alimentar - Presencial", "Pós Terapia Alimentar", "Presencial"],
+  ])("%s vira %s / %s", (event, product, modality) => {
+    expect(routeForEvent(event)).toMatchObject({ product, modality, stageName: "NOVOS LEADS RD", tags: [product, modality] });
+  });
+
+  it("terapia alimentar não vira fitoterapia", () => {
+    expect(routeForEvent("pos-nutricao-de-precisao-ead")?.product).toBe("Pós Nutrição de Precisão Funcional e Fitoterapia");
+  });
+});
