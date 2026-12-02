@@ -35,12 +35,18 @@ function lpRoute(product: string, modality?: Modality): ProductRoute {
 
 // Cursos reconhecidos pelo nome da conversão, mesmo que o RD use outro texto
 // (ex.: "pos-nutricao-esportiva-ead", "Pós Nutrição Esportiva - Presencial").
-const courseKeywords: Array<{ product: string; words: string[] }> = [
+// "words" aceita expressões de mais de uma palavra; "onlyModality" vale quando o curso só tem uma.
+const courseKeywords: Array<{ product: string; words: string[]; onlyModality?: Modality }> = [
   { product: "Pós Nutrição de Precisão Funcional e Fitoterapia", words: ["precisao", "fitoterapia"] },
   { product: "Pós Nutrição Clínica Ambulatorial e Hospitalar", words: ["clinica", "ambulatorial", "hospitalar"] },
   { product: "Pós Nutrição Esportiva", words: ["esportiva"] },
   { product: "Pós Nutrição Materno Infantil", words: ["materno"] },
   { product: "Pós Nutrição em Oncologia", words: ["oncologia"] },
+  // TODO NUTMED: confirmar os nomes oficiais com o Rodrigo (02/12/2026).
+  { product: "MBA Qualidade e Segurança de Alimentos", words: ["gestao da qualidade", "qualidade e seguranca", "seguranca de alimentos"], onlyModality: "EAD" },
+  { product: "MBA Gestão de UAN", words: ["uan"], onlyModality: "EAD" },
+  { product: "Pós Nutrição Saúde da Mulher", words: ["saude da mulher"], onlyModality: "Presencial" },
+  { product: "Pós Terapia Alimentar", words: ["terapia alimentar"], onlyModality: "Presencial" },
 ];
 
 export function modalityFromText(text: string): Modality | undefined {
@@ -50,10 +56,10 @@ export function modalityFromText(text: string): Modality | undefined {
   return undefined;
 }
 
-function courseFromText(text: string): string | undefined {
-  const words = normalize(text).split(" ");
-  const matches = courseKeywords.filter((course) => course.words.some((word) => words.includes(word)));
-  return matches.length === 1 ? matches[0].product : undefined;
+function courseFromText(text: string) {
+  const padded = ` ${normalize(text)} `;
+  const matches = courseKeywords.filter((course) => course.words.some((word) => padded.includes(` ${word} `)));
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 function normalize(value: string): string {
@@ -91,10 +97,9 @@ export function routeForEvent(eventIdentifier: string): ProductRoute | undefined
 // Conversões das LPs por modalidade (e qualquer nome que cite o curso): o curso
 // sai das palavras-chave e a modalidade de "presencial" ou "ead" no nome.
 function lpRouteFromText(eventIdentifier: string): ProductRoute | undefined {
-  const product = courseFromText(eventIdentifier);
-  if (!product) return undefined;
-  const modality = modalityFromText(eventIdentifier);
-  return lpRoute(product, modality);
+  const course = courseFromText(eventIdentifier);
+  if (!course) return undefined;
+  return lpRoute(course.product, course.onlyModality ?? modalityFromText(eventIdentifier));
 }
 
 function positiveInteger(value: string): number | undefined {
