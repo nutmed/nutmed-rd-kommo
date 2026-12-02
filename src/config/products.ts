@@ -42,10 +42,10 @@ const courseKeywords: Array<{ product: string; words: string[]; onlyModality?: M
   { product: "Pós Nutrição Esportiva", words: ["esportiva"] },
   { product: "Pós Nutrição Materno Infantil", words: ["materno"] },
   { product: "Pós Nutrição em Oncologia", words: ["oncologia"] },
-  // TODO NUTMED: confirmar os nomes oficiais com o Rodrigo (02/12/2026).
-  { product: "MBA Qualidade e Segurança de Alimentos", words: ["gestao da qualidade", "qualidade e seguranca", "seguranca de alimentos"], onlyModality: "EAD" },
-  { product: "MBA Gestão de UAN", words: ["uan"], onlyModality: "EAD" },
-  { product: "Pós Nutrição Saúde da Mulher", words: ["saude da mulher"], onlyModality: "Presencial" },
+  // Nomes oficiais passados pelo Rodrigo em 02/12/2026.
+  { product: "MBA Gestão da Qualidade e Segurança de Alimentos", words: ["gestao da qualidade", "qualidade e seguranca", "seguranca de alimentos"], onlyModality: "EAD" },
+  { product: "MBA Gestão de Negócios de Alimentação e Nutrição", words: ["uan", "negocios de alimentacao"], onlyModality: "EAD" },
+  { product: "Pós Nutrição em Saúde da Mulher", words: ["saude da mulher"], onlyModality: "Presencial" },
   { product: "Pós Terapia Alimentar", words: ["terapia alimentar"], onlyModality: "Presencial" },
 ];
 
