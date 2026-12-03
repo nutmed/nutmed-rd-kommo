@@ -17,8 +17,22 @@ const aliases: Record<string, string[]> = {
   utmTerm: ["UTM_TERM", "UTM Term"],
 };
 
+// Apelidos quando o nome do campo no RD difere do nome na Kommo.
+// A chave é o nome do campo do RD normalizado (sem "cf_", sem acentos), pelo
+// identificador (cf_formacao_leadster) ou pelo rótulo (Você já é formado(a)?).
+const leadsterFormation = ["Você é", "Você é?", "Perfil"];
+const leadsterMotivation = ["O que te faz buscar essa pós agora?", "Motivação"];
+const leadsterStart = ["Quando pretende começar?", "Início pretendido"];
 const customAliases: Record<string, string[]> = {
-  // TODO NUTMED: apelidos quando o nome do campo no RD difere do nome na Kommo.
+  // Robô da Leadster (03/12/2026). O curso já vem da conversão, então só evita aviso.
+  "curso leadster": ["Curso"],
+  "curso de interesse": ["Curso"],
+  "formacao leadster": leadsterFormation,
+  "voce ja e formado a": leadsterFormation,
+  "motivacao leadster": leadsterMotivation,
+  "o que te faz buscar essa pos agora": leadsterMotivation,
+  "inicio leadster": leadsterStart,
+  "quando pretende comecar": leadsterStart,
 };
 
 export type SemanticLeadData = {

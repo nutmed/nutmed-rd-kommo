@@ -53,3 +53,41 @@ describe("mapeamento dos campos da oportunidade", () => {
     expect(result.fields).toEqual([{ field_id: 1, values: [{ value: "Curitiba" }] }]);
   });
 });
+
+describe("campos do robô da Leadster", () => {
+  const kommoFields = [
+    { id: 1, name: "Curso", type: "text" },
+    { id: 2, name: "Você é", type: "text" },
+    { id: 3, name: "O que te faz buscar essa pós agora?", type: "text" },
+    { id: 4, name: "Quando pretende começar?", type: "text" },
+  ];
+
+  it.each([
+    ["identificadores", {
+      cf_curso_leadster: "Pós Nutrição Clínica (EAD)",
+      cf_formacao_leadster: "Já sou nutricionista formado(a)",
+      cf_motivacao_leadster: "Quero me especializar",
+      cf_inicio_leadster: "Na próxima turma",
+    }],
+    ["rótulos", {
+      "Curso de interesse": "Pós Nutrição Clínica (EAD)",
+      "Você já é formado(a)?": "Já sou nutricionista formado(a)",
+      "O que te faz buscar essa pós agora?": "Quero me especializar",
+      "Quando pretende começar?": "Na próxima turma",
+    }],
+  ])("mapeia as respostas pelos %s do RD", (_label, custom) => {
+    const result = buildLeadCustomFields(kommoFields, {
+      product: "Pós Nutrição Clínica Ambulatorial e Hospitalar",
+      source: "Landing Page",
+      event: "Pós Nutrição Clínica (EAD)",
+      custom,
+    });
+    expect(result.fields).toEqual([
+      { field_id: 1, values: [{ value: "Pós Nutrição Clínica Ambulatorial e Hospitalar" }] },
+      { field_id: 2, values: [{ value: "Já sou nutricionista formado(a)" }] },
+      { field_id: 3, values: [{ value: "Quero me especializar" }] },
+      { field_id: 4, values: [{ value: "Na próxima turma" }] },
+    ]);
+    expect(result.warnings.filter((w) => w.includes("sem correspondente"))).toEqual([]);
+  });
+});

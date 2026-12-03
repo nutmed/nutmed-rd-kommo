@@ -33,6 +33,7 @@ Saúde: `GET /api/health`.
 - Novos leads são divididos por porcentagem entre vendedores (padrão: Darlene 43%, Fernando 43%, Bárbara 14%), procurados pelo nome na Kommo. Ajuste pela variável `KOMMO_DISTRIBUTION` (ex.: `Darlene:43,Fernando:43,Bárbara:14`). O mesmo contato sempre cai com a mesma pessoa; oportunidades já abertas mantêm o responsável.
 - O campo `Curso` da Kommo recebe o nome do curso da rota (ex.: Pós Nutrição de Precisão).
 - O campo "Você é" (oportunidade ou contato) é preenchido a partir da tag `perfil-<valor>` que a LP envia ao RD.
+- Robô da Leadster: o curso e a modalidade saem do nome da conversão (ex.: `Pós Nutrição Clínica (EAD)`). As respostas vão para "Você é" (`cf_formacao_leadster`), "O que te faz buscar essa pós agora?" (`cf_motivacao_leadster`) e "Quando pretende começar?" (`cf_inicio_leadster`).
 - Os logs não registram nome, e-mail, telefone nem valores dos campos.
 
 ## Implantação segura
