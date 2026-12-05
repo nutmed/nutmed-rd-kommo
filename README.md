@@ -23,6 +23,8 @@ Automação RD (**Enviar Leads para Integração**): `POST /api/webhooks/rd/<rot
 
 Motivo de perda (Kommo → app): `POST /api/webhooks/kommo/perda/SEGREDO` (usa `KOMMO_WEBHOOK_SECRET` ou, sem ela, `RD_WEBHOOK_SECRET`). Configure como webhook na etapa Fechado-perdido do Funil NutMed. O robô coloca a etiqueta `Motivo: <nome do motivo>` antes de mover o lead; o app grava o motivo de perda com esse nome, só se o lead estiver em perdido e ainda sem motivo. O app responde na hora e processa 5 s depois, então a etiqueta pode vir logo antes ou logo depois da mudança para perdido.
 
+Retomar contato (robô de follow-up → app): `POST /api/webhooks/kommo/retomar/SEGREDO/30` (ou `/90`, `/180`). Use como "Enviar um webhook" no robô quando o lead escolher "Mais pra frente" e um prazo. O app cria uma tarefa "Retomar contato" no lead, para o vendedor responsável, às 9h (Brasília) daqui a 30/90/180 dias; se cair no sábado ou domingo, vai para segunda. O lead vem do corpo do webhook (`leads[...][0][id]`, `lead_id` ou `data.lead_id`) ou de `?lead_id=` na URL.
+
 Saúde: `GET /api/health`.
 
 ## Comportamento

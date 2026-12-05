@@ -254,6 +254,22 @@ export class KommoClient {
     }, 0, "gravar motivo de perda");
   }
 
+  // Tarefa do tipo 1 ("Acompanhar"/follow-up) ligada ao lead.
+  async createTask(input: { text: string; completeTill: number; leadId: number; responsibleUserId?: number }): Promise<number | undefined> {
+    const data = await this.request<Collection<{ id: number }>>("/tasks", {
+      method: "POST",
+      body: JSON.stringify([{
+        text: input.text,
+        complete_till: input.completeTill,
+        entity_id: input.leadId,
+        entity_type: "leads",
+        task_type_id: 1,
+        ...(input.responsibleUserId ? { responsible_user_id: input.responsibleUserId } : {}),
+      }]),
+    }, 0, "criar tarefa");
+    return data?._embedded?.tasks?.[0]?.id;
+  }
+
   async updateLead(id: number, statusId: number, customFields: KommoFieldValue[], tags: string[]): Promise<void> {
     await this.request(`/leads/${id}`, {
       method: "PATCH",
