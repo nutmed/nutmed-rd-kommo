@@ -18,7 +18,9 @@ export type KommoLead = {
   pipeline_id: number;
   status_id: number;
   closed_at?: number | null;
+  loss_reason_id?: number | null;
   custom_fields_values?: KommoFieldValue[] | null;
+  _embedded?: { tags?: Array<{ id: number; name: string }> };
 };
 
 export type KommoContact = {

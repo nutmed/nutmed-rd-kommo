@@ -240,6 +240,20 @@ export class KommoClient {
     return lead;
   }
 
+  async getLossReasons(): Promise<Array<{ id: number; name: string }>> {
+    const data = await this.request<Collection<{ id: number; name: string }>>(
+      "/leads/loss_reasons?limit=250", {}, 0, "consultar motivos de perda",
+    );
+    return data?._embedded?.loss_reasons ?? [];
+  }
+
+  async setLossReason(id: number, lossReasonId: number): Promise<void> {
+    await this.request(`/leads/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ loss_reason_id: lossReasonId }),
+    }, 0, "gravar motivo de perda");
+  }
+
   async updateLead(id: number, statusId: number, customFields: KommoFieldValue[], tags: string[]): Promise<void> {
     await this.request(`/leads/${id}`, {
       method: "PATCH",

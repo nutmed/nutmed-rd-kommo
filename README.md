@@ -21,6 +21,8 @@ Webhook padrão: `POST /api/webhooks/rd?secret=SEGREDO`.
 
 Automação RD (**Enviar Leads para Integração**): `POST /api/webhooks/rd/<rota>/SEGREDO`, por exemplo `/api/webhooks/rd/nutmed-geral/SEGREDO`.
 
+Motivo de perda (Kommo → app): `POST /api/webhooks/kommo/perda/SEGREDO` (usa `KOMMO_WEBHOOK_SECRET` ou, sem ela, `RD_WEBHOOK_SECRET`). Configure como webhook na etapa Fechado-perdido do Funil NutMed. O robô coloca a etiqueta `Motivo: <nome do motivo>` antes de mover o lead; o app grava o motivo de perda com esse nome, só se o lead estiver em perdido e ainda sem motivo. O app responde na hora e processa 5 s depois, então a etiqueta pode vir logo antes ou logo depois da mudança para perdido.
+
 Saúde: `GET /api/health`.
 
 ## Comportamento
