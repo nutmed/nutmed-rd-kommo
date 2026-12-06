@@ -35,7 +35,8 @@ export async function POST(
       ? (() => { try { return Object.keys(JSON.parse(rawBody)); } catch { return []; } })()
       : [...new URLSearchParams(rawBody).keys()];
     console.warn("Kommo webhook retomar sem lead", JSON.stringify({ contentType, keys: keys.slice(0, 30) }));
-    return NextResponse.json({ ok: false, error: "Lead não identificado." }, { status: 400 });
+    // Responde 200: a Kommo testa a URL ao salvar o robô (sem lead) e recusa respostas de erro.
+    return NextResponse.json({ ok: true, ignored: "Lead não identificado." });
   }
 
   try {
