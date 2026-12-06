@@ -52,3 +52,12 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "Falha ao criar a tarefa." }, { status: 502 });
   }
 }
+
+// A Kommo testa a URL ao salvar o robô; responder 200 também a GET/HEAD evita o erro de "URL inválida".
+export function GET() {
+  return NextResponse.json({ ok: true });
+}
+
+export function HEAD() {
+  return new Response(null, { status: 200 });
+}
