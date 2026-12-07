@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { KommoClient, KommoError, safeKommoErrorDetail } from "@/lib/kommo";
-import { applyLossReasons, leadIdsFromKommoWebhook } from "@/lib/loss-reason";
+import { applyLossReasons, leadsFromKommoWebhook, leadsMovedByRobot } from "@/lib/loss-reason";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -26,8 +26,11 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "Kommo não configurada." }, { status: 500 });
   }
 
-  const leadIds = leadIdsFromKommoWebhook(await request.text(), request.headers.get("content-type") ?? "");
-  if (!leadIds.length) return NextResponse.json({ ok: true, leads: 0 });
+  const received = leadsFromKommoWebhook(await request.text(), request.headers.get("content-type") ?? "");
+  const leadIds = leadsMovedByRobot(received);
+  if (!leadIds.length) return NextResponse.json({ ok: true, leads: 0, ignored: received.length });
+  // Lote grande demais para o tempo da função: grava só os primeiros, sem estourar o limite da Kommo.
+  leadIds.splice(40);
 
   after(async () => {
     await new Promise((resolve) => setTimeout(resolve, PROCESS_DELAY_MS));

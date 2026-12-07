@@ -13,10 +13,20 @@ export const LOSS_TAG_PREFIX = "motivo:";
 // Extrai os IDs de lead de um webhook da Kommo, em JSON ou form-urlencoded
 // (ex.: leads[status][0][id]=123).
 export function leadIdsFromKommoWebhook(rawBody: string, contentType = ""): number[] {
-  const ids = new Set<number>();
-  const add = (value: unknown) => {
+  return leadsFromKommoWebhook(rawBody, contentType).map((lead) => lead.id);
+}
+
+export type KommoWebhookLead = { id: number; modifiedUserId?: number };
+
+// Igual ao de cima, mas também traz quem fez a mudança (modified_user_id).
+// 0 = robô/sistema; outro número = pessoa movendo o lead na mão.
+export function leadsFromKommoWebhook(rawBody: string, contentType = ""): KommoWebhookLead[] {
+  const leads = new Map<number, KommoWebhookLead>();
+  const add = (value: unknown, modifiedBy?: unknown) => {
     const id = Number(value);
-    if (Number.isInteger(id) && id > 0) ids.add(id);
+    if (!Number.isInteger(id) || id <= 0) return;
+    const user = modifiedBy === undefined || modifiedBy === null || modifiedBy === "" ? undefined : Number(modifiedBy);
+    leads.set(id, { id, modifiedUserId: Number.isFinite(user) ? user : undefined });
   };
 
   const trimmed = rawBody.trim();
@@ -27,18 +37,35 @@ export function leadIdsFromKommoWebhook(rawBody: string, contentType = ""): numb
       const body = JSON.parse(trimmed) as { leads?: Record<string, unknown> };
       for (const group of Object.values(body.leads ?? {})) {
         const items = Array.isArray(group) ? group : Object.values(group as Record<string, unknown>);
-        for (const item of items) add((item as { id?: unknown })?.id);
+        for (const item of items) {
+          const lead = item as { id?: unknown; modified_user_id?: unknown };
+          add(lead?.id, lead?.modified_user_id);
+        }
       }
-      return [...ids];
+      return [...leads.values()];
     } catch {
       // Cai para o formato de formulário.
     }
   }
 
+  const byIndex = new Map<string, { id?: string; modifiedBy?: string }>();
   for (const [key, value] of new URLSearchParams(trimmed)) {
-    if (/^leads\[[a-z_]+\]\[\d+\]\[id\]$/.test(key)) add(value);
+    const match = /^leads\[([a-z_]+)\]\[(\d+)\]\[(id|modified_user_id)\]$/.exec(key);
+    if (!match) continue;
+    const slot = byIndex.get(`${match[1]}:${match[2]}`) ?? {};
+    if (match[3] === "id") slot.id = value;
+    else slot.modifiedBy = value;
+    byIndex.set(`${match[1]}:${match[2]}`, slot);
   }
-  return [...ids];
+  for (const slot of byIndex.values()) add(slot.id, slot.modifiedBy);
+  return [...leads.values()];
+}
+
+// Só o robô grava o motivo pela etiqueta. Lead movido na mão por uma pessoa
+// (inclusive em massa) é ignorado sem consultar a API, para não estourar o
+// limite da Kommo e derrubar a entrada de leads da RD (aconteceu em 07/12/2026).
+export function leadsMovedByRobot(leads: KommoWebhookLead[]): number[] {
+  return leads.filter((lead) => !lead.modifiedUserId).map((lead) => lead.id);
 }
 
 export function reasonNameFromTags(tags: Array<{ name: string }> = []): string | undefined {
@@ -82,6 +109,8 @@ export async function applyLossReasons(kommo: KommoClient, leadIds: number[]): P
     const decision = decideLossReason(lead, reasons);
     if (decision.status === "set") await kommo.setLossReason(id, decision.lossReasonId);
     results.push(decision);
+    // Fica abaixo do limite da Kommo (7 requisições por segundo) em lotes grandes.
+    if (leadIds.length > 1) await new Promise((resolve) => setTimeout(resolve, 400));
   }
   return results;
 }
