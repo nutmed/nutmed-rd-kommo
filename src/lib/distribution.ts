@@ -2,7 +2,8 @@ import { normalizeText } from "@/lib/normalize";
 
 // Divisão dos novos leads entre vendedores, por porcentagem.
 // Formato: "Nome:peso,Nome:peso". Pode ser trocado pela variável KOMMO_DISTRIBUTION.
-export const defaultDistribution = "Darlene:43,Fernando:43,Bárbara:14";
+// 07/12/2026: por enquanto, só Fernando e Bárbara, meio a meio (pedido do Rodrigo).
+export const defaultDistribution = "Fernando:50,Bárbara:50";
 
 export type DistributionEntry = { name: string; weight: number };
 export type KommoUserSummary = { id: number; name: string; active?: boolean };
