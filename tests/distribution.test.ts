@@ -9,10 +9,10 @@ const users = [
 ];
 
 describe("divisão dos leads por porcentagem", () => {
-  it("lê a divisão padrão 50/50 Fernando e Bárbara", () => {
+  it("lê a divisão padrão 2/3 Fernando e 1/3 Bárbara", () => {
     expect(parseDistribution()).toEqual([
-      { name: "Fernando", weight: 50 },
-      { name: "Bárbara", weight: 50 },
+      { name: "Fernando", weight: 67 },
+      { name: "Bárbara", weight: 33 },
     ]);
   });
 
@@ -34,15 +34,17 @@ describe("divisão dos leads por porcentagem", () => {
     expect(bucketFor("+5541999990000")).toBe(bucketFor("+5541999990000"));
   });
 
-  it("divide meio a meio entre Fernando e Bárbara, sem Darlene", () => {
+  it("divide 2/3 Fernando e 1/3 Bárbara, sem Darlene", () => {
     const count: Record<number, number> = {};
     for (let i = 0; i < 10000; i += 1) {
       const id = chooseResponsible(users, `+55419${String(10000000 + i * 7919)}`).user!.id;
       count[id] = (count[id] ?? 0) + 1;
     }
     expect(count[1]).toBeUndefined();
-    expect(count[2] / 10000).toBeGreaterThan(0.47);
-    expect(count[3] / 10000).toBeGreaterThan(0.47);
+    expect(count[2] / 10000).toBeGreaterThan(0.64);
+    expect(count[2] / 10000).toBeLessThan(0.70);
+    expect(count[3] / 10000).toBeGreaterThan(0.30);
+    expect(count[3] / 10000).toBeLessThan(0.36);
   });
 
   it("chega perto de 43/43/14 em muitos leads", () => {
