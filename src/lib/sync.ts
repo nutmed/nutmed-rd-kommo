@@ -104,7 +104,7 @@ export async function syncConversion(conversion: ParsedRdConversion) {
   }
 
   const lead = await kommo.createLead({
-    name: `${route.product} | ${conversion.name}`,
+    name: route.product,
     pipelineId,
     statusId,
     contactId: contact.id,
