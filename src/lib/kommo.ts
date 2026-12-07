@@ -270,6 +270,15 @@ export class KommoClient {
     return data?._embedded?.tasks?.[0]?.id;
   }
 
+  // Para um Salesbot que esteja rodando no lead. A Kommo responde 202 e para em
+  // segundo plano; se o robô não estiver rodando no lead, não há o que parar.
+  async stopBot(botId: number, leadId: number): Promise<void> {
+    await this.request(`/bots/${botId}/stop`, {
+      method: "POST",
+      body: JSON.stringify({ entity_id: leadId, entity_type: "leads" }),
+    }, 0, "parar robô");
+  }
+
   async updateLead(id: number, statusId: number, customFields: KommoFieldValue[], tags: string[]): Promise<void> {
     await this.request(`/leads/${id}`, {
       method: "PATCH",
