@@ -38,4 +38,8 @@ describe("parar robôs quando o vendedor muda a etapa", () => {
     expect(botsToStop([{ id: 3, statusId: CONTATO, modifiedUserId: 0 }])).toEqual([]);
     expect(botsToStop([{ id: 4, statusId: CONTATO }])).toEqual([]);
   });
+
+  it("mantém o RD 3 quando o lead vai para FOLLOW-UP PROGRAMADO", () => {
+    expect(botsToStop([{ id: 5, statusId: 115403963, modifiedUserId: 5 }]).map((s) => s.botId)).toEqual([23532, 23534]);
+  });
 });
