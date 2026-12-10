@@ -1,0 +1,11 @@
+{
+  "headers": [
+    {
+      "source": "/apresentacoes/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "https://nutmed.kommo.com" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
+  ]
+}
