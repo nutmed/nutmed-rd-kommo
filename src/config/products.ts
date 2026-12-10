@@ -36,7 +36,9 @@ function lpRoute(product: string, modality?: Modality): ProductRoute {
 // Cursos reconhecidos pelo nome da conversão, mesmo que o RD use outro texto
 // (ex.: "pos-nutricao-esportiva-ead", "Pós Nutrição Esportiva - Presencial").
 // "words" aceita expressões de mais de uma palavra; "onlyModality" vale quando o curso só tem uma.
-const courseKeywords: Array<{ product: string; words: string[]; onlyModality?: Modality }> = [
+// "first" = cursos cujo nome cita palavras de uma pós (ex.: "Carreira Clínica", "Materno-Infantil"):
+// quando uma palavra deles aparece, eles ganham da pós.
+const courseKeywords: Array<{ product: string; words: string[]; onlyModality?: Modality; first?: boolean }> = [
   { product: "Pós Nutrição de Precisão Funcional e Fitoterapia", words: ["precisao", "fitoterapia"] },
   { product: "Pós Nutrição Clínica Ambulatorial e Hospitalar", words: ["clinica", "ambulatorial", "hospitalar"] },
   { product: "Pós Nutrição Esportiva", words: ["esportiva"] },
@@ -47,6 +49,13 @@ const courseKeywords: Array<{ product: string; words: string[]; onlyModality?: M
   { product: "MBA Gestão de Negócios de Alimentação e Nutrição", words: ["uan", "negocios de alimentacao"], onlyModality: "EAD" },
   { product: "Pós Nutrição em Saúde da Mulher", words: ["saude da mulher"], onlyModality: "Presencial" },
   { product: "Pós Terapia Alimentar", words: ["terapia alimentar"], onlyModality: "Presencial" },
+  // LPs novas da campanha 2027 (PDF de links do Rodrigo, 10/12/2026).
+  { product: "Preparatório Concursos e Residências", words: ["preparatorio", "residencias", "residencia"], first: true },
+  { product: "Mentoria NutMed", words: ["mentoria"], first: true },
+  { product: "Projeto Trainee", words: ["trainee"], onlyModality: "Presencial", first: true },
+  { product: "Atualização Periodização Nutricional do Atleta de Corrida", words: ["periodizacao", "corrida"], first: true },
+  { product: "Atualização Nutrição em Diabetes 360", words: ["diabetes"], first: true },
+  { product: "Simpósio Materno-Infantil", words: ["simposio"], first: true },
 ];
 
 export function modalityFromText(text: string): Modality | undefined {
@@ -59,7 +68,9 @@ export function modalityFromText(text: string): Modality | undefined {
 function courseFromText(text: string) {
   const padded = ` ${normalize(text)} `;
   const matches = courseKeywords.filter((course) => course.words.some((word) => padded.includes(` ${word} `)));
-  return matches.length === 1 ? matches[0] : undefined;
+  const firstMatches = matches.filter((course) => course.first);
+  const pick = firstMatches.length ? firstMatches : matches;
+  return pick.length === 1 ? pick[0] : undefined;
 }
 
 function normalize(value: string): string {

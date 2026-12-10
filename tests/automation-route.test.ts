@@ -114,3 +114,30 @@ describe("conversões do robô da Leadster", () => {
     expect(routeForEvent(event)).toMatchObject({ product, modality, pipelineName: "Funil NutMed", tags: [product, modality] });
   });
 });
+
+describe("LPs novas da campanha 2027 (10/12/2026)", () => {
+  it.each([
+    ["Preparatório Concursos e Residências - Presencial", "Preparatório Concursos e Residências", "Presencial"],
+    ["Preparatório Concursos e Residências - EAD", "Preparatório Concursos e Residências", "EAD"],
+    ["Preparatório Concursos e Residências (Presencial)", "Preparatório Concursos e Residências", "Presencial"],
+    ["Preparatório Concursos e Residências (EAD)", "Preparatório Concursos e Residências", "EAD"],
+    ["Mentoria NutMed - Do Diploma à Carreira Clínica", "Mentoria NutMed", undefined],
+    ["Mentoria NutMed (Do Diploma à Carreira Clínica)", "Mentoria NutMed", undefined],
+    ["Projeto Trainee - Atendimento em Nutrição Clínica", "Projeto Trainee", "Presencial"],
+    ["Projeto Trainee (Presencial)", "Projeto Trainee", "Presencial"],
+    ["Atualização Periodização Nutricional do Atleta de Corrida", "Atualização Periodização Nutricional do Atleta de Corrida", undefined],
+    ["Atualização Nutrição em Diabetes 360", "Atualização Nutrição em Diabetes 360", undefined],
+    ["Atualização Nutrição em Diabetes 360º", "Atualização Nutrição em Diabetes 360", undefined],
+    ["Simpósio Materno-Infantil", "Simpósio Materno-Infantil", undefined],
+    ["Simpósio Materno-Infantil 2027", "Simpósio Materno-Infantil", undefined],
+  ])("%s → %s (%s)", (event, product, modality) => {
+    const route = routeForEvent(event);
+    expect(route).toMatchObject({ product, pipelineName: "Funil NutMed", stageName: "NOVOS LEADS RD" });
+    expect(route?.modality).toBe(modality);
+  });
+
+  it("continua mandando as pós para a pós certa", () => {
+    expect(routeForEvent("Pós Nutrição Materno Infantil (EAD)")?.product).toBe("Pós Nutrição Materno Infantil");
+    expect(routeForEvent("Pós Nutrição Clínica Ambulatorial e Hospitalar (Presencial)")?.product).toBe("Pós Nutrição Clínica Ambulatorial e Hospitalar");
+  });
+});
