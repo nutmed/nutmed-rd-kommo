@@ -279,11 +279,12 @@ export class KommoClient {
     }, 0, "parar robô");
   }
 
-  async updateLead(id: number, statusId: number, customFields: KommoFieldValue[], tags: string[]): Promise<void> {
+  // Não mexe na etapa: uma conversão repetida (ex.: Leadster incompleto e depois completo)
+  // não pode tirar o lead de CONTATO ESTABELECIDO e devolver para NOVOS LEADS RD.
+  async updateLead(id: number, customFields: KommoFieldValue[], tags: string[]): Promise<void> {
     await this.request(`/leads/${id}`, {
       method: "PATCH",
       body: JSON.stringify({
-        status_id: statusId,
         custom_fields_values: customFields,
         _embedded: { tags: tags.map((name) => ({ name })) },
       }),

@@ -89,7 +89,7 @@ export async function syncConversion(conversion: ParsedRdConversion) {
 
   const existing = await kommo.findOpenProductLead(contact, pipelineId, route.product);
   if (existing) {
-    await kommo.updateLead(existing.id, statusId, mapped.fields, route.tags);
+    await kommo.updateLead(existing.id, mapped.fields, route.tags);
     if (company) await kommo.ensureCompanyLink("leads", existing.id, company.id);
     return {
       status: "updated" as const,
