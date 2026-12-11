@@ -185,8 +185,66 @@ export class KommoClient {
     }, 0, "vincular empresa");
   }
 
-  async getLead(id: number): Promise<KommoLead | null> {
-    return this.request<KommoLead>(`/leads/${id}`, {}, 0, "consultar oportunidade");
+  async getLead(id: number, withParams: string[] = []): Promise<KommoLead | null> {
+    const query = withParams.length ? `?with=${withParams.join(",")}` : "";
+    return this.request<KommoLead>(`/leads/${id}${query}`, {}, 0, "consultar oportunidade");
+  }
+
+  async getContact(id: number): Promise<KommoContact | null> {
+    return this.request<KommoContact>(`/contacts/${id}`, {}, 0, "consultar contato");
+  }
+
+  async setLeadResponsible(id: number, responsibleUserId: number): Promise<void> {
+    await this.request(`/leads/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ responsible_user_id: responsibleUserId }),
+    }, 0, "trocar responsável da oportunidade");
+  }
+
+  // A Kommo não filtra eventos de chat pelo lead (filter[entity_id] volta vazio),
+  // então busca as mensagens enviadas pelo usuário desde `since` e procura o lead.
+  async userSentMessageToLead(userId: number, leadId: number, since: number, maxPages = 10): Promise<boolean> {
+    for (let page = 1; page <= maxPages; page += 1) {
+      const query = [
+        "filter[type]=outgoing_chat_message",
+        `filter[created_by][]=${userId}`,
+        `filter[created_at][from]=${since}`,
+        "limit=100",
+        `page=${page}`,
+      ].join("&");
+      const data = await this.request<Collection<{ entity_id: number; entity_type: string; created_by: number }>>(
+        `/events?${query}`, {}, 0, "consultar mensagens enviadas",
+      );
+      const events = data?._embedded?.events ?? [];
+      if (events.some((event) => event.entity_type === "lead" && event.entity_id === leadId && event.created_by === userId)) {
+        return true;
+      }
+      if (events.length < 100) return false;
+    }
+    // Muitas mensagens no período: na dúvida, considera respondido e não mexe no lead.
+    return true;
+  }
+
+  async getOpenLeadTasks(leadId: number): Promise<Array<{ id: number; responsible_user_id: number }>> {
+    const data = await this.request<Collection<{ id: number; responsible_user_id: number }>>(
+      `/tasks?filter[entity_type]=leads&filter[entity_id][]=${leadId}&filter[is_completed]=0&limit=50`,
+      {}, 0, "consultar tarefas",
+    );
+    return data?._embedded?.tasks ?? [];
+  }
+
+  async setTaskResponsible(id: number, responsibleUserId: number): Promise<void> {
+    await this.request(`/tasks/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ responsible_user_id: responsibleUserId }),
+    }, 0, "trocar responsável da tarefa");
+  }
+
+  async addLeadNote(leadId: number, text: string): Promise<void> {
+    await this.request(`/leads/${leadId}/notes`, {
+      method: "POST",
+      body: JSON.stringify([{ note_type: "common", params: { text } }]),
+    }, 0, "criar nota");
   }
 
   async findOpenProductLead(contact: KommoContact, pipelineId: number, product: string): Promise<KommoLead | undefined> {

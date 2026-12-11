@@ -27,6 +27,8 @@ Parar robôs ao mudar de etapa (Kommo → app): `POST /api/webhooks/kommo/etapa/
 
 Retomar contato (robô de follow-up → app): `POST /api/webhooks/kommo/retomar/SEGREDO/30` (ou `/90`, `/180`). Use como "Enviar um webhook" no robô quando o lead escolher "Mais pra frente" e um prazo. O app cria uma tarefa "Retomar contato" no lead, para o vendedor responsável, às 9h (Brasília) daqui a 30/90/180 dias; se cair no sábado ou domingo, vai para segunda. O lead vem do corpo do webhook (`leads[...][0][id]`, `lead_id` ou `data.lead_id`) ou de `?lead_id=` na URL.
 
+Primeira resposta em 2h (robô → app): `POST /api/webhooks/kommo/primeira-resposta/SEGREDO`. O robô "Primeira resposta 2h (Contato estabelecido)" entra quando o lead chega em CONTATO ESTABELECIDO, espera o expediente (seg–sex 9h–18h) e mais 2h, e chama esta rota. Se o responsável ainda é a Bárbara, o lead continua em Contato estabelecido e ela nunca mandou mensagem para o lead (eventos `outgoing_chat_message` com o usuário dela; mensagens do robô têm autor 0), o app passa lead, contato e tarefas abertas dela para o Fernando e deixa uma nota. Usuários em `PRIMEIRA_RESPOSTA_DE_USER_ID` / `PRIMEIRA_RESPOSTA_PARA_USER_ID` (padrão Bárbara → Fernando). Resposta pelo app do WhatsApp no celular não aparece como dela.
+
 Saúde: `GET /api/health`.
 
 ## Comportamento

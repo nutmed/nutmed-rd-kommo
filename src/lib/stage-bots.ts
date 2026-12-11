@@ -6,6 +6,7 @@
 export const STAGE_BOTS: Record<number, number> = {
   114310103: 23532, // NOVOS LEADS RD → RD 1 - Boas-vindas
   114310107: 23534, // TENTATIVA DE CONTATO → RD 2 - Tentativa de contato
+  114310111: 25172, // CONTATO ESTABELECIDO → Primeira resposta 2h (lead passa ao Fernando se a Bárbara não responder)
   114310115: 23566, // PROPOSTA ENVIADA → RD 3 - Follow-up da proposta
   115403963: 23566, // FOLLOW-UP PROGRAMADO → RD 3 continua esperando a data escolhida
 };
